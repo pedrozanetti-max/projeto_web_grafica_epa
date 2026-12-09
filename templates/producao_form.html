@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+
+{% block title %}Registrar produção · Gráfica EPA{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+
+    <div>
+        <h1>Registrar produção</h1>
+        <p>Registre o andamento de um produto atribuído à sua equipe.</p>
+    </div>
+
+    <a href="{{ url_for('producao') }}" class="btn btn-outline-light">
+        <i class="bi bi-arrow-left me-2"></i>
+        Voltar
+    </a>
+
+</div>
+
+
+<div class="panel form-panel">
+
+    <h2 class="panel-title">Dados da produção</h2>
+
+    <p class="panel-description">
+        Funcionário e equipe são identificados automaticamente pelo login.
+    </p>
+
+
+    <form method="post" action="{{ url_for('nova_producao') }}">
+
+        <div class="mb-3">
+
+            <label for="id_produto" class="form-label">
+                Produto da sua equipe
+            </label>
+
+            <select
+                class="form-select"
+                id="id_produto"
+                name="id_produto"
+                required
+            >
+
+                <option value="">Selecione um produto</option>
+
+                {% for produto in produtos %}
+
+                <option value="{{ produto.get('id_produto') }}">
+                    #{{ produto.get('id_produto') }}
+                    —
+                    {{ produto.get('descricao') }}
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+            {% if not produtos %}
+
+            <small class="text-secondary">
+                Não há produtos disponíveis para registrar produção na sua equipe.
+            </small>
+
+            {% endif %}
+
+        </div>
+
+
+        <div class="row g-3">
+
+            <div class="col-12 col-md-6">
+
+                <label for="hora_inicio_rodagem" class="form-label">
+                    Horário de início
+                </label>
+
+                <input
+                    class="form-control"
+                    id="hora_inicio_rodagem"
+                    name="hora_inicio_rodagem"
+                    type="time"
+                    required
+                >
+
+            </div>
+
+
+            <div class="col-12 col-md-6">
+
+                <label for="hora_fim_rodagem" class="form-label">
+                    Horário de término
+                </label>
+
+                <input
+                    class="form-control"
+                    id="hora_fim_rodagem"
+                    name="hora_fim_rodagem"
+                    type="time"
+                    required
+                >
+
+            </div>
+
+        </div>
+
+
+        <div class="row g-3 mt-1">
+
+            <div class="col-12 col-md-6">
+
+                <label for="material_perda" class="form-label">
+                    Material perdido
+                </label>
+
+                <input
+                    class="form-control"
+                    id="material_perda"
+                    name="material_perda"
+                    maxlength="50"
+                    placeholder="Ex.: 3 folhas"
+                    required
+                >
+
+            </div>
+
+
+            <div class="col-12 col-md-6">
+
+                <label for="quantidade_produto" class="form-label">
+                    Quantidade produzida
+                </label>
+
+                <input
+                    class="form-control"
+                    id="quantidade_produto"
+                    name="quantidade_produto"
+                    maxlength="50"
+                    placeholder="Ex.: 250"
+                    required
+                >
+
+            </div>
+
+        </div>
+
+
+        <div class="mt-4">
+
+            <button
+                class="btn btn-primary"
+                type="submit"
+                {% if not produtos %}disabled{% endif %}
+            >
+                <i class="bi bi-check-lg me-2"></i>
+                Salvar produção
+            </button>
+
+            <a href="{{ url_for('producao') }}" class="btn btn-outline-light ms-2">
+                Cancelar
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,205 @@
+{% extends 'base.html' %}
+
+{% block title %}Novo produto · Gráfica EPA{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+
+    <div>
+        <h1>Novo produto</h1>
+        <p>Cadastre o produto e atribua à sua equipe.</p>
+    </div>
+
+    <a href="{{ url_for('produtos') }}" class="btn btn-outline-light">
+        <i class="bi bi-arrow-left me-2"></i>
+        Voltar
+    </a>
+
+</div>
+
+
+<div class="panel form-panel">
+
+    <h2 class="panel-title">Dados do produto</h2>
+
+    <p class="panel-description">
+        Ao salvar, o Job será marcado automaticamente como Em Produção.
+    </p>
+
+
+    <form method="post" action="{{ url_for('novo_produto') }}">
+
+        <div class="mb-3">
+
+            <label for="job_id" class="form-label">
+                Job / Demanda
+            </label>
+
+            <select class="form-select" id="job_id" name="job_id" required>
+
+                <option value="">Selecione um Job</option>
+
+                {% for job in jobs %}
+
+                <option value="{{ job.get('id_job') }}">
+                    #{{ job.get('id_job') }}
+                    —
+                    {{ job.get('descricao') }}
+                    ({{ job.get('status', 'Sem status') }})
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+            {% if not jobs %}
+
+            <small class="text-secondary">
+                Não há Jobs disponíveis no momento.
+            </small>
+
+            {% endif %}
+
+        </div>
+
+
+        <div class="mb-3">
+
+            <label for="fk_id_equipe" class="form-label">
+                Equipe responsável
+            </label>
+
+            <select class="form-select" id="fk_id_equipe" name="fk_id_equipe" required>
+
+                <option value="">Selecione sua equipe</option>
+
+                {% for equipe in equipes %}
+
+                <option value="{{ equipe.get('id_equipe') }}">
+                    {{ equipe.get('nome_equipe') }}
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+            {% if not equipes %}
+
+            <small class="text-secondary">
+                Sua conta ainda não está vinculada a uma equipe.
+                Peça ao administrador para adicioná-la.
+            </small>
+
+            {% endif %}
+
+        </div>
+
+
+        <div class="mb-3">
+
+            <label for="descricao" class="form-label">
+                Descrição do produto
+            </label>
+
+            <input
+                class="form-control"
+                id="descricao"
+                name="descricao"
+                maxlength="100"
+                placeholder="Digite a descrição do produto"
+                required
+            >
+
+        </div>
+
+
+        <div class="row g-3">
+
+            <div class="col-12 col-md-6">
+
+                <label for="quantidade_planejada" class="form-label">
+                    Quantidade planejada
+                </label>
+
+                <input
+                    class="form-control"
+                    id="quantidade_planejada"
+                    name="quantidade_planejada"
+                    type="number"
+                    min="1"
+                    step="1"
+                    placeholder="Ex.: 500"
+                    required
+                >
+
+            </div>
+
+
+            <div class="col-12 col-md-6">
+
+                <label for="formato" class="form-label">
+                    Formato
+                </label>
+
+                <input
+                    class="form-control"
+                    id="formato"
+                    name="formato"
+                    maxlength="100"
+                    value="Padrão"
+                    placeholder="Ex.: A4, A3, personalizado"
+                >
+
+            </div>
+
+        </div>
+
+
+        <div class="mt-3">
+
+            <label for="material_id" class="form-label">
+                Material vinculado (opcional)
+            </label>
+
+            <select class="form-select" id="material_id" name="material_id">
+
+                <option value="">Nenhum material</option>
+
+                {% for material in materiais %}
+
+                <option value="{{ material.get('id_material') }}">
+                    {{ material.get('codigo_material') }}
+                    —
+                    {{ material.get('descricao_material') }}
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+
+        <div class="mt-4">
+
+            <button
+                class="btn btn-primary"
+                type="submit"
+                {% if not jobs or not equipes %}disabled{% endif %}
+            >
+                <i class="bi bi-check-lg me-2"></i>
+                Salvar produto
+            </button>
+
+            <a href="{{ url_for('produtos') }}" class="btn btn-outline-light ms-2">
+                Cancelar
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

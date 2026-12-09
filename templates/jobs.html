@@ -1,0 +1,297 @@
+{% extends 'base.html' %}
+
+{% block title %}Jobs · Gráfica EPA{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <h1>Jobs</h1>
+        <p>Cadastre demandas, envie imagens e acompanhe a produção.</p>
+    </div>
+
+    <span class="badge-soft">
+        {{ total_items }} registro(s)
+    </span>
+</div>
+
+
+<div class="panel form-panel mb-4">
+
+    <h2 class="panel-title">Cadastrar novo Job</h2>
+
+    <p class="panel-description">
+        As imagens enviadas aqui também aparecerão no produto vinculado.
+    </p>
+
+    <form method="post" action="{{ url_for('jobs') }}">
+
+        <div class="row g-3 align-items-end">
+
+            <div class="col-12 col-lg-7">
+                <label for="descricao" class="form-label">
+                    Descrição do Job
+                </label>
+
+                <input
+                    class="form-control"
+                    id="descricao"
+                    name="descricao"
+                    maxlength="255"
+                    placeholder="Ex.: Cartões de visita - Cliente João"
+                    required
+                >
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-3">
+                <label for="formato" class="form-label">
+                    Formato
+                </label>
+
+                <input
+                    class="form-control"
+                    id="formato"
+                    name="formato"
+                    maxlength="100"
+                    value="Padrão"
+                >
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-2 d-grid">
+                <button class="btn btn-primary" type="submit">
+                    <i class="bi bi-plus-lg me-1"></i>
+                    Cadastrar Job
+                </button>
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<div class="panel">
+
+    <div class="mb-3">
+        <h2 class="panel-title">Jobs cadastrados</h2>
+
+        <p class="panel-description">
+            Gerencie imagens e situação de cada demanda.
+        </p>
+    </div>
+
+
+    <div class="table-wrap">
+
+        <table class="table align-middle">
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Descrição</th>
+                    <th>Formato</th>
+                    <th>Status</th>
+                    <th>Data</th>
+                    <th>Imagens</th>
+                    <th>Atualizar status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+            {% for job in jobs %}
+
+                <tr>
+
+                    <td>#{{ job.id_job }}</td>
+
+                    <td class="fw-semibold">
+                        {{ job.descricao }}
+                    </td>
+
+                    <td>
+                        {{ job.formato or 'Padrão' }}
+                    </td>
+
+                    <td>
+
+                        {% if job.status == 'Concluído' %}
+
+                            <span class="badge bg-success">
+                                {{ job.status }}
+                            </span>
+
+                        {% elif job.status == 'Em Produção' %}
+
+                            <span class="badge bg-primary">
+                                {{ job.status }}
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge bg-warning text-dark">
+                                {{ job.status or 'Aguardando Produção' }}
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+                        {{ job.data_criacao or '—' }}
+                    </td>
+
+                    <td style="min-width: 220px;">
+
+                        {% for imagem in job.imagens %}
+
+                            <div class="mb-1">
+
+                                <a
+                                    href="{{ url_for('imagem_job_web', id_job=job.id_job, id_imagem=imagem.id_imagem, download=1) }}"
+                                    class="text-info"
+                                >
+                                    <i class="bi bi-download me-1"></i>
+                                    {{ imagem.nome_original }}
+                                </a>
+
+                            </div>
+
+                        {% else %}
+
+                            <span class="text-secondary">
+                                Nenhuma imagem
+                            </span>
+
+                        {% endfor %}
+
+
+                        <form
+                            method="post"
+                            enctype="multipart/form-data"
+                            action="{{ url_for('enviar_imagens_job_web', id_job=job.id_job) }}"
+                            class="mt-2"
+                        >
+
+                            <input
+                                class="form-control form-control-sm mb-1"
+                                type="file"
+                                name="imagens"
+                                accept="image/png,image/jpeg,image/webp"
+                                multiple
+                                required
+                            >
+
+                            <button
+                                class="btn btn-sm btn-soft"
+                                type="submit"
+                            >
+                                <i class="bi bi-upload me-1"></i>
+                                Enviar imagens
+                            </button>
+
+                        </form>
+
+                    </td>
+
+                    <td style="min-width: 230px;">
+
+                        <form
+                            method="post"
+                            action="{{ url_for('atualizar_status_job_web', id_job=job.id_job) }}"
+                            class="d-flex gap-2"
+                        >
+
+                            <select
+                                name="status"
+                                class="form-select form-select-sm"
+                            >
+
+                                <option
+                                    value="Aguardando Produção"
+                                    {% if job.status == 'Aguardando Produção' %}selected{% endif %}
+                                >
+                                    Aguardando Produção
+                                </option>
+
+                                <option
+                                    value="Em Produção"
+                                    {% if job.status == 'Em Produção' %}selected{% endif %}
+                                >
+                                    Em Produção
+                                </option>
+
+                                <option
+                                    value="Concluído"
+                                    {% if job.status == 'Concluído' %}selected{% endif %}
+                                >
+                                    Concluído
+                                </option>
+
+                            </select>
+
+                            <button
+                                class="btn btn-sm btn-outline-primary"
+                                type="submit"
+                            >
+                                Salvar
+                            </button>
+
+                        </form>
+
+                    </td>
+
+                </tr>
+
+            {% else %}
+
+                <tr>
+                    <td colspan="7" class="empty-state">
+                        <i class="bi bi-clipboard2"></i>
+                        Nenhum Job cadastrado ainda.
+                    </td>
+                </tr>
+
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    {% if total_pages > 1 %}
+
+    <nav class="mt-3" aria-label="Paginação dos Jobs">
+
+        <ul class="pagination mb-0">
+
+            <li class="page-item {% if current_page <= 1 %}disabled{% endif %}">
+                <a class="page-link" href="{{ url_for('jobs', page=current_page - 1) }}">
+                    Anterior
+                </a>
+            </li>
+
+            <li class="page-item disabled">
+                <span class="page-link">
+                    {{ current_page }} / {{ total_pages }}
+                </span>
+            </li>
+
+            <li class="page-item {% if current_page >= total_pages %}disabled{% endif %}">
+                <a class="page-link" href="{{ url_for('jobs', page=current_page + 1) }}">
+                    Próxima
+                </a>
+            </li>
+
+        </ul>
+
+    </nav>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
