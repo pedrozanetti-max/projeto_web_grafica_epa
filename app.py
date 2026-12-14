@@ -390,6 +390,54 @@ def listar_jobs_api():
         "jobs"
     )
 
+@app.route("/producao/<int:id_producao>/imagens", methods=["POST"])
+@login_required
+@perfil_required("funcionario", "usuario")
+def enviar_imagens_producao_web(id_producao):
+    arquivos = []
+    for arquivo in request.files.getlist("imagens"):
+        if arquivo and arquivo.filename:
+            arquivos.append((
+                "imagens",
+                (arquivo.filename, arquivo.stream, arquivo.mimetype or "application/octet-stream")
+            ))
+
+    if not arquivos:
+        flash("Selecione pelo menos uma imagem.", "warning")
+        return redirect(url_for("producao"))
+
+    try:
+        resposta = chamar_api("POST", f"/producao/{id_producao}/imagens", arquivos=arquivos)
+        if resposta.status_code == 401:
+            return sessao_expirada()
+        if resposta.status_code == 201:
+            flash("Imagem(ns) da produção enviada(s) com sucesso!", "success")
+        else:
+            flash(mensagem_erro(resposta, "Não foi possível enviar as imagens."), "danger")
+    except requests.RequestException:
+        flash("Não foi possível conectar à API.", "danger")
+
+    return redirect(url_for("producao"))
+
+
+@app.route("/producao/<int:id_producao>/imagens/<path:nome_arquivo>")
+@login_required
+def imagem_producao_web(id_producao, nome_arquivo):
+    try:
+        resposta = chamar_api("GET", f"/producao/{id_producao}/imagens/{nome_arquivo}")
+        if resposta.status_code == 401:
+            return sessao_expirada()
+        if resposta.status_code != 200:
+            abort(resposta.status_code)
+
+        return Response(
+            resposta.content,
+            content_type=resposta.headers.get("Content-Type", "application/octet-stream"),
+            headers={"Content-Disposition": "inline"},
+        )
+    except requests.RequestException:
+        abort(503)
+
 
 def listar_funcionarios_api():
 
@@ -1279,7 +1327,7 @@ def enviar_imagens_job_web(id_job):
     "/jobs/<int:id_job>/imagens/<int:id_imagem>"
 )
 @login_required
-@perfil_required("admin")
+
 def imagem_job_web(id_job, id_imagem):
 
     return _buscar_imagem_job(
@@ -2083,6 +2131,38 @@ def nova_producao():
 
                 if resposta.status_code == 201:
 
+                    resp_json = dados_json(resposta)
+                    novo_id = resp_json.get("id_producao")
+
+                    arquivos = []
+                    for arquivo in request.files.getlist("imagens"):
+                        if arquivo and arquivo.filename:
+                            arquivos.append((
+                                "imagens",
+                                (
+                                    arquivo.filename,
+                                    arquivo.stream,
+                                    arquivo.mimetype or "application/octet-stream"
+                                )
+                            ))
+
+                    if novo_id and arquivos:
+                        resp_img = chamar_api(
+                            "POST",
+                            f"/producao/{novo_id}/imagens",
+                            arquivos=arquivos
+                        )
+
+                        if resp_img.status_code != 201:
+                            flash(
+                                mensagem_erro(
+                                    resp_img,
+                                    "Produção salva, mas houve erro ao enviar as fotos."
+                                ),
+                                "warning"
+                            )
+                            return redirect(url_for("producao"))
+
                     flash(
                         "Produção cadastrada com sucesso!",
                         "success"
@@ -2109,6 +2189,7 @@ def nova_producao():
         "producao_form.html",
         produtos=produtos_disponiveis
     )
+
 
 
 

@@ -19,7 +19,7 @@
         <span class="badge-soft">Página {{ pagina }} de {{ total_paginas }}</span>
     </div>
     <div class="table-wrap">
-        <table class="table">
+        <table class="table align-middle">
             <thead>
                 <tr>
                     <th>ID</th>
@@ -27,7 +27,6 @@
                     <th>Quantidade planejada</th>
                     <th>Formato</th>
                     <th>Materiais vinculados</th>
-                    {% if current_user.perfil != 'admin' %}<th>Documento</th>{% endif %}
                 </tr>
             </thead>
             <tbody>
@@ -44,18 +43,10 @@
                             <span class="text-secondary">Nenhum</span>
                         {% endfor %}
                     </td>
-                    {% if current_user.perfil != 'admin' %}
-                    <td>
-                        <form class="inline-form" method="post" enctype="multipart/form-data" action="{{ url_for('enviar_arquivo_produto', id_produto=produto.get('id_produto')) }}">
-                            <input class="form-control form-control-sm" type="file" name="arquivo" accept=".pdf,.png,.jpg,.jpeg" aria-label="Escolher documento para produto {{ produto.get('id_produto') }}" required>
-                            <button class="btn btn-sm btn-soft" type="submit">Enviar</button>
-                        </form>
-                    </td>
-                    {% endif %}
                 </tr>
                 {% else %}
                 <tr>
-                    <td colspan="{% if current_user.perfil != 'admin' %}6{% else %}5{% endif %}" class="empty-state">
+                    <td colspan="5" class="empty-state">
                         <i class="bi bi-box-seam"></i>Nenhum produto cadastrado ainda.
                     </td>
                 </tr>

@@ -10,8 +10,175 @@
     <a href="{{ url_for('nova_producao') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-2"></i>Registrar produção</a>
     {% endif %}
 </div>
-<div class="panel mb-4"><form class="filter-row" method="get" action="{{ url_for('producao') }}"><div class="filter-item"><label class="form-label" for="data_producao">Data da produção</label><input class="form-control" type="date" id="data_producao" name="data_producao" value="{{ data_filtro }}"></div><div class="filter-item"><label class="form-label" for="fk_id_funcinario">ID do funcionário</label><input class="form-control" type="number" min="1" id="fk_id_funcinario" name="fk_id_funcinario" value="{{ funcionario_filtro }}" placeholder="Ex.: 1"></div><div><button class="btn btn-primary" type="submit"><i class="bi bi-search me-1"></i>Filtrar</button> <a href="{{ url_for('producao') }}" class="btn btn-outline-light">Limpar</a></div></form></div>
-<div class="panel"><div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3"><div><h2 class="panel-title">Registros de produção</h2><p class="panel-description mb-0">Total encontrado: {{ total }}</p></div><span class="badge-soft">Página {{ pagina }} de {{ total_paginas }}</span></div><div class="table-wrap"><table class="table"><thead><tr><th>ID</th><th>Data</th><th>ID funcionário</th><th>ID equipe</th><th>Início</th><th>Fim</th><th>Perda de material</th><th>Quantidade</th></tr></thead><tbody>
-{% for item in producoes %}<tr><td>#{{ item.get('id_producao') }}</td><td>{{ item.get('data_producao') or '—' }}</td><td>{{ item.get('fk_id_funcinario') or '—' }}</td><td>{{ item.get('fk_id_equipe') or '—' }}</td><td>{{ item.get('hora_inicio_rodagem') or '—' }}</td><td>{{ item.get('hora_fim_rodagem') or '—' }}</td><td>{{ item.get('material_perda') }}</td><td class="fw-semibold">{{ item.get('quantidade_produto') }}</td></tr>{% else %}<tr><td colspan="8" class="empty-state"><i class="bi bi-gear-wide-connected"></i>Nenhum registro de produção encontrado.</td></tr>{% endfor %}
-</tbody></table></div><nav class="mt-3" aria-label="Paginação"><ul class="pagination mb-0"><li class="page-item {% if pagina <= 1 %}disabled{% endif %}"><a class="page-link" href="{{ url_for('producao', page=pagina-1, data_producao=data_filtro, fk_id_funcinario=funcionario_filtro) }}">Anterior</a></li><li class="page-item {% if pagina >= total_paginas %}disabled{% endif %}"><a class="page-link" href="{{ url_for('producao', page=pagina+1, data_producao=data_filtro, fk_id_funcinario=funcionario_filtro) }}">Próxima</a></li></ul></nav></div>
+<div class="panel mb-4">
+    <form class="filter-row" method="get" action="{{ url_for('producao') }}">
+        <div class="filter-item">
+            <label class="form-label" for="data_producao">Data da produção</label>
+            <input class="form-control" type="date" id="data_producao" name="data_producao" value="{{ data_filtro }}">
+        </div>
+        <div class="filter-item">
+            <label class="form-label" for="fk_id_funcinario">ID do funcionário</label>
+            <input class="form-control" type="number" min="1" id="fk_id_funcinario" name="fk_id_funcinario" value="{{ funcionario_filtro }}" placeholder="Ex.: 1">
+        </div>
+        <div>
+            <button class="btn btn-primary" type="submit"><i class="bi bi-search me-1"></i>Filtrar</button>
+            <a href="{{ url_for('producao') }}" class="btn btn-outline-light">Limpar</a>
+        </div>
+    </form>
+</div>
+<div class="panel">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div>
+            <h2 class="panel-title">Registros de produção</h2>
+            <p class="panel-description mb-0">Total encontrado: {{ total }}</p>
+        </div>
+        <span class="badge-soft">Página {{ pagina }} de {{ total_paginas }}</span>
+    </div>
+    <div class="table-wrap">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>ID funcionário</th>
+                    <th>ID equipe</th>
+                    <th>Data/Hora início</th>
+                    <th>Data/Hora fim</th>
+                    <th>Perda de material</th>
+                    <th>Quantidade</th>
+                    <th>Resultado / Fotos</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in producoes %}
+                {% set fotos = item.get('imagens', []) %}
+                <tr>
+                    <td>#{{ item.get('id_producao') }}</td>
+                    <td>{{ item.get('fk_id_funcinario') or '—' }}</td>
+                    <td>{{ item.get('fk_id_equipe') or '—' }}</td>
+                    <td>
+                        <div>{{ item.get('data_producao') or '—' }}</div>
+                        <small class="text-secondary">{{ item.get('hora_inicio_rodagem') or '—' }}</small>
+                    </td>
+                    <td>
+                        <div>{{ item.get('data_fim_rodagem') or item.get('data_producao') or '—' }}</div>
+                        <small class="text-secondary">{{ item.get('hora_fim_rodagem') or '—' }}</small>
+                    </td>
+                    <td>{{ item.get('material_perda') }}</td>
+                    <td class="fw-semibold">{{ item.get('quantidade_produto') }}</td>
+                    <td>
+                        <div class="d-flex align-items-center flex-wrap gap-2">
+                            {% for foto in fotos %}
+                                {% set url_foto = url_for('imagem_producao_web', id_producao=item.get('id_producao'), nome_arquivo=foto) %}
+                                <a href="{{ url_foto }}" target="_blank" title="Ampliar foto da produção">
+                                    <img src="{{ url_foto }}"
+                                         alt="Produção #{{ item.get('id_producao') }}"
+                                         class="rounded border border-secondary border-opacity-50"
+                                         style="width: 44px; height: 44px; object-fit: cover;">
+                                </a>
+                            {% else %}
+                                {% if current_user.perfil == 'admin' %}
+                                    <span class="text-secondary small">Sem fotos</span>
+                                {% endif %}
+                            {% endfor %}
+
+                            {% if current_user.perfil != 'admin' %}
+                            <button type="button"
+                                    class="btn btn-sm {% if fotos %}btn-outline-light{% else %}btn-soft{% endif %}"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#modalFotoProducao{{ item.get('id_producao') }}">
+                                {% if fotos %}
+                                    <i class="bi bi-arrow-repeat me-1"></i>Reenviar
+                                {% else %}
+                                    <i class="bi bi-camera-fill me-1"></i>Enviar foto
+                                {% endif %}
+                            </button>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="empty-state">
+                        <i class="bi bi-gear-wide-connected"></i>Nenhum registro de produção encontrado.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <nav class="mt-3" aria-label="Paginação">
+        <ul class="pagination mb-0">
+            <li class="page-item {% if pagina <= 1 %}disabled{% endif %}"><a class="page-link" href="{{ url_for('producao', page=pagina-1, data_producao=data_filtro, fk_id_funcinario=funcionario_filtro) }}">Anterior</a></li>
+            <li class="page-item {% if pagina >= total_paginas %}disabled{% endif %}"><a class="page-link" href="{{ url_for('producao', page=pagina+1, data_producao=data_filtro, fk_id_funcinario=funcionario_filtro) }}">Próxima</a></li>
+        </ul>
+    </nav>
+</div>
+
+{% if current_user.perfil != 'admin' %}
+    {% for item in producoes %}
+    {% set fotos = item.get('imagens', []) %}
+    <div class="modal fade" id="modalFotoProducao{{ item.get('id_producao') }}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-dark text-light border-secondary">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title">{% if fotos %}Reenviar fotos{% else %}Enviar fotos{% endif %} · Produção #{{ item.get('id_producao') }}</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <form method="post" enctype="multipart/form-data" action="{{ url_for('enviar_imagens_producao_web', id_producao=item.get('id_producao')) }}">
+                    <div class="modal-body">
+                        <label class="form-label" for="imagens_{{ item.get('id_producao') }}">
+                            {% if fotos %}Escolha o(s) novo(s) arquivo(s) para substituir os atuais{% else %}Selecione as imagens de como ficou o material{% endif %}
+                        </label>
+                        <input class="form-control input-modal-foto"
+                               data-preview="preview-modal-{{ item.get('id_producao') }}"
+                               id="imagens_{{ item.get('id_producao') }}"
+                               type="file"
+                               name="imagens"
+                               accept=".png,.jpg,.jpeg,.webp"
+                               multiple
+                               required>
+                        <div id="preview-modal-{{ item.get('id_producao') }}" class="d-none flex-wrap gap-2 mt-3 p-2 rounded border border-secondary border-opacity-25 bg-black bg-opacity-25"></div>
+                    </div>
+                    <div class="modal-footer border-secondary">
+                        <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-upload me-1"></i>{% if fotos %}Reenviar fotos{% else %}Enviar fotos{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+{% endif %}
+
+<script src="https://jsdelivr.net"></script>
+<script>
+document.querySelectorAll('.input-modal-foto').forEach(function (input) {
+    input.addEventListener('change', function () {
+        const container = document.getElementById(this.getAttribute('data-preview'));
+        container.innerHTML = '';
+
+        if (!this.files || this.files.length === 0) {
+            container.classList.add('d-none');
+            container.classList.remove('d-flex');
+            return;
+        }
+
+        Array.from(this.files).forEach(function (file) {
+            const img = document.createElement('img');
+            img.src = URL.createObjectURL(file);
+            img.alt = file.name;
+            img.className = 'rounded border border-secondary border-opacity-50';
+            img.style.width = '56px';
+            img.style.height = '56px';
+            img.style.objectFit = 'cover';
+            container.appendChild(img);
+        });
+
+        container.classList.remove('d-none');
+        container.classList.add('d-flex');
+    });
+});
+</script>
 {% endblock %}

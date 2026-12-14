@@ -12,5 +12,12 @@
     "arquivo_nome": "produto_1_765ffd0d2ac447878180c41d0c7bc058.png",
     "extensao": "png",
     "data_envio": "30/11/2026 22:11"
+  },
+  {
+    "id_produto": 6,
+    "nome_original": "DLD_Grafica_EPA.pdf",
+    "arquivo_nome": "produto_6_245d1410062443afbc6b00ad56b6696a.pdf",
+    "extensao": "pdf",
+    "data_envio": "14/12/2026 09:55"
   }
 ]
