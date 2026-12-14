@@ -1,163 +1,17 @@
 {% extends 'base.html' %}
-
 {% block title %}Produção · Gráfica EPA{% endblock %}
-
 {% block content %}
-
 <div class="page-heading">
     <div>
         <h1>Produção</h1>
-        <p>Consulte os registros de produção da operação.</p>
+        <p>Consulte os registros de produção e filtre por data ou funcionário.</p>
     </div>
-
-    {% if not is_admin %}
-    <a href="{{ url_for('nova_producao') }}" class="btn btn-primary">
-        <i class="bi bi-plus-lg me-2"></i>
-        Registrar produção
-    </a>
+    {% if current_user.perfil != 'admin' %}
+    <a href="{{ url_for('nova_producao') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-2"></i>Registrar produção</a>
     {% endif %}
 </div>
-
-<div class="panel mb-4">
-
-    <form class="filter-row" method="get" action="{{ url_for('producao') }}">
-
-        <div class="filter-item">
-            <label class="form-label" for="data_producao">
-                Data da produção
-            </label>
-
-            <input
-                class="form-control"
-                type="date"
-                id="data_producao"
-                name="data_producao"
-                value="{{ data_filtro }}"
-            >
-        </div>
-
-        <div>
-            <button class="btn btn-primary" type="submit">
-                <i class="bi bi-search me-1"></i>
-                Filtrar
-            </button>
-
-            <a href="{{ url_for('producao') }}" class="btn btn-outline-light">
-                Limpar
-            </a>
-        </div>
-
-    </form>
-
-</div>
-
-<div class="panel">
-
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-
-        <div>
-            <h2 class="panel-title">Registros de produção</h2>
-            <p class="panel-description mb-0">
-                Total encontrado: {{ total }}
-            </p>
-        </div>
-
-        <span class="badge-soft">
-            Página {{ pagina }} de {{ total_paginas }}
-        </span>
-
-    </div>
-
-    <div class="table-wrap">
-
-        <table class="table">
-
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Data</th>
-                    <th>Equipe</th>
-                    <th>Início</th>
-                    <th>Fim</th>
-                    <th>Perda de material</th>
-                    <th>Quantidade</th>
-                </tr>
-            </thead>
-
-            <tbody>
-
-                {% for item in producoes %}
-
-                <tr>
-                    <td>#{{ item.get('id_producao') }}</td>
-                    <td>{{ item.get('data_producao') or '—' }}</td>
-                    <td>
-                        {% if item.get('fk_id_equipe') %}
-                            <span class="badge-soft me-1">#{{ item.get('fk_id_equipe') }}</span>
-                            <strong>{{ item.get('nome_equipe') or '—' }}</strong>
-                        {% else %}
-                            —
-                        {% endif %}
-                    </td>
-                    <td>{{ item.get('hora_inicio_rodagem') or '—' }}</td>
-                    <td>{{ item.get('hora_fim_rodagem') or '—' }}</td>
-                    <td>{{ item.get('material_perda') or '—' }}</td>
-                    <td class="fw-semibold">
-                        {{ item.get('quantidade_produto') or '—' }}
-                    </td>
-                </tr>
-
-                {% else %}
-
-                <tr>
-                    <td colspan="7" class="empty-state">
-                        <i class="bi bi-gear-wide-connected"></i>
-                        Nenhum registro de produção encontrado.
-                    </td>
-                </tr>
-
-                {% endfor %}
-
-            </tbody>
-
-        </table>
-
-    </div>
-
-    <nav class="mt-3" aria-label="Paginação">
-
-        <ul class="pagination mb-0">
-
-            <li class="page-item {% if pagina <= 1 %}disabled{% endif %}">
-                <a
-                    class="page-link"
-                    href="{{ url_for(
-                        'producao',
-                        page=pagina-1,
-                        data_producao=data_filtro
-                    ) }}"
-                >
-                    Anterior
-                </a>
-            </li>
-
-            <li class="page-item {% if pagina >= total_paginas %}disabled{% endif %}">
-                <a
-                    class="page-link"
-                    href="{{ url_for(
-                        'producao',
-                        page=pagina+1,
-                        data_producao=data_filtro
-                    ) }}"
-                >
-                    Próxima
-                </a>
-            </li>
-
-        </ul>
-
-    </nav>
-
-</div>
-
+<div class="panel mb-4"><form class="filter-row" method="get" action="{{ url_for('producao') }}"><div class="filter-item"><label class="form-label" for="data_producao">Data da produção</label><input class="form-control" type="date" id="data_producao" name="data_producao" value="{{ data_filtro }}"></div><div class="filter-item"><label class="form-label" for="fk_id_funcinario">ID do funcionário</label><input class="form-control" type="number" min="1" id="fk_id_funcinario" name="fk_id_funcinario" value="{{ funcionario_filtro }}" placeholder="Ex.: 1"></div><div><button class="btn btn-primary" type="submit"><i class="bi bi-search me-1"></i>Filtrar</button> <a href="{{ url_for('producao') }}" class="btn btn-outline-light">Limpar</a></div></form></div>
+<div class="panel"><div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3"><div><h2 class="panel-title">Registros de produção</h2><p class="panel-description mb-0">Total encontrado: {{ total }}</p></div><span class="badge-soft">Página {{ pagina }} de {{ total_paginas }}</span></div><div class="table-wrap"><table class="table"><thead><tr><th>ID</th><th>Data</th><th>ID funcionário</th><th>ID equipe</th><th>Início</th><th>Fim</th><th>Perda de material</th><th>Quantidade</th></tr></thead><tbody>
+{% for item in producoes %}<tr><td>#{{ item.get('id_producao') }}</td><td>{{ item.get('data_producao') or '—' }}</td><td>{{ item.get('fk_id_funcinario') or '—' }}</td><td>{{ item.get('fk_id_equipe') or '—' }}</td><td>{{ item.get('hora_inicio_rodagem') or '—' }}</td><td>{{ item.get('hora_fim_rodagem') or '—' }}</td><td>{{ item.get('material_perda') }}</td><td class="fw-semibold">{{ item.get('quantidade_produto') }}</td></tr>{% else %}<tr><td colspan="8" class="empty-state"><i class="bi bi-gear-wide-connected"></i>Nenhum registro de produção encontrado.</td></tr>{% endfor %}
+</tbody></table></div><nav class="mt-3" aria-label="Paginação"><ul class="pagination mb-0"><li class="page-item {% if pagina <= 1 %}disabled{% endif %}"><a class="page-link" href="{{ url_for('producao', page=pagina-1, data_producao=data_filtro, fk_id_funcinario=funcionario_filtro) }}">Anterior</a></li><li class="page-item {% if pagina >= total_paginas %}disabled{% endif %}"><a class="page-link" href="{{ url_for('producao', page=pagina+1, data_producao=data_filtro, fk_id_funcinario=funcionario_filtro) }}">Próxima</a></li></ul></nav></div>
 {% endblock %}

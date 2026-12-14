@@ -2037,8 +2037,16 @@ def nova_producao():
                 request.form.get("id_produto")
             ),
 
+            "data_producao": (
+                request.form.get("data_producao") or ""
+            ).strip(),
+
             "hora_inicio_rodagem": (
                 request.form.get("hora_inicio_rodagem") or ""
+            ).strip(),
+
+            "data_fim_rodagem": (
+                request.form.get("data_fim_rodagem") or ""
             ).strip(),
 
             "hora_fim_rodagem": (
@@ -2101,6 +2109,7 @@ def nova_producao():
         "producao_form.html",
         produtos=produtos_disponiveis
     )
+
 
 
 # =========================================================
