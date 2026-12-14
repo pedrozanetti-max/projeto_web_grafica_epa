@@ -4,7 +4,13 @@
 <div class="page-heading">
     <div>
         <h1>Produtos</h1>
-        <p>{% if current_user.perfil == 'admin' %}Consulte os produtos produzidos pela gráfica.{% else %}Consulte e cadastre os produtos produzidos pela gráfica.{% endif %}</p>
+        <p>
+            {% if current_user.perfil == 'admin' %}
+                Consulte todos os produtos produzidos pela gráfica.
+            {% else %}
+                Produtos atribuídos à sua equipe{% if minhas_equipes_usuario %} (<strong>{{ minhas_equipes_usuario }}</strong>){% endif %}.
+            {% endif %}
+        </p>
     </div>
     {% if current_user.perfil != 'admin' %}
     <a href="{{ url_for('novo_produto') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-2"></i>Novo produto</a>
@@ -24,6 +30,7 @@
                 <tr>
                     <th>ID</th>
                     <th>Descrição</th>
+                    <th>Equipe</th>
                     <th>Quantidade planejada</th>
                     <th>Formato</th>
                     <th>Materiais vinculados</th>
@@ -34,6 +41,13 @@
                 <tr>
                     <td>#{{ produto.get('id_produto') }}</td>
                     <td class="fw-semibold">{{ produto.get('descricao') }}</td>
+                    <td>
+                        {% if produto.get('nome_equipe') %}
+                            <span class="badge-soft"><i class="bi bi-people-fill me-1"></i>{{ produto.get('nome_equipe') }}</span>
+                        {% else %}
+                            <span class="text-secondary">—</span>
+                        {% endif %}
+                    </td>
                     <td>{{ produto.get('quantidade_planejada') }}</td>
                     <td>{{ produto.get('formato') }}</td>
                     <td>
@@ -46,8 +60,8 @@
                 </tr>
                 {% else %}
                 <tr>
-                    <td colspan="5" class="empty-state">
-                        <i class="bi bi-box-seam"></i>Nenhum produto cadastrado ainda.
+                    <td colspan="6" class="empty-state">
+                        <i class="bi bi-box-seam"></i>Nenhum produto cadastrado para a sua equipe ainda.
                     </td>
                 </tr>
                 {% endfor %}

@@ -390,6 +390,18 @@ def listar_jobs_api():
         "jobs"
     )
 
+@app.context_processor
+def injetar_equipes_usuario():
+    if current_user.is_authenticated and current_user.perfil != "admin":
+        try:
+            equipes = listar_minhas_equipes_api()
+            nomes = [e.get("nome_equipe") for e in equipes if e.get("nome_equipe")]
+            return {"minhas_equipes_usuario": ", ".join(nomes)}
+        except Exception:
+            return {"minhas_equipes_usuario": ""}
+    return {"minhas_equipes_usuario": ""}
+
+
 @app.route("/producao/<int:id_producao>/imagens", methods=["POST"])
 @login_required
 @perfil_required("funcionario", "usuario")
@@ -569,81 +581,81 @@ def login():
 
 
 @app.route("/cadastro", methods=["GET", "POST"])
+def _sistema_ja_tem_admin():
+    try:
+        resp = chamar_api("GET", "/usuarios/existe-admin")
+        if resp.status_code == 200:
+            return bool(dados_json(resp).get("existe_admin"))
+    except requests.RequestException:
+        pass
+    return True  # Por segurança, se a API falhar, assume que já existe
+
+
+@app.route("/cadastro", methods=["GET", "POST"])
 @app.route("/usuarios", methods=["GET", "POST"])
 def cadastro():
 
+    ja_tem_admin = _sistema_ja_tem_admin()
+
+    # Se já existe admin, apenas um admin logado pode acessar o cadastro
+    if ja_tem_admin:
+        if not current_user.is_authenticated:
+            flash("O cadastro público está desativado. Solicite acesso a um administrador.", "warning")
+            return redirect(url_for("login"))
+
+        if getattr(current_user, "perfil", "") != "admin":
+            flash("Acesso negado: somente administradores podem cadastrar usuários.", "danger")
+            return redirect(url_for("dashboard"))
+
     if request.method == "GET":
-        return render_template("cadastro.html")
+        return render_template("cadastro.html", primeiro_acesso=not ja_tem_admin)
 
-    nome = (
-        request.form.get("nome") or ""
-    ).strip()
-
-    email = (
-        request.form.get("email") or ""
-    ).strip()
-
+    nome = (request.form.get("nome") or "").strip()
+    email = (request.form.get("email") or "").strip()
     cpf = "".join(
         caractere
-        for caractere in (
-            request.form.get("cpf") or ""
-        )
+        for caractere in (request.form.get("cpf") or "")
         if caractere.isdigit()
     )
-
     senha = request.form.get("senha") or ""
-
-    confirmar_senha = (
-        request.form.get("confirmar_senha") or ""
-    )
+    confirmar_senha = request.form.get("confirmar_senha") or ""
+    perfil = (request.form.get("perfil") or "funcionario").strip()
 
     if not all((nome, email, cpf, senha)):
-
-        flash(
-            "Preencha nome, CPF, e-mail e senha.",
-            "danger"
-        )
-
-        return render_template("cadastro.html")
+        flash("Preencha nome, CPF, e-mail e senha.", "danger")
+        return render_template("cadastro.html", primeiro_acesso=not ja_tem_admin)
 
     if len(cpf) != 11:
-
-        flash(
-            "O CPF deve conter 11 números.",
-            "danger"
-        )
-
-        return render_template("cadastro.html")
+        flash("O CPF deve conter 11 números.", "danger")
+        return render_template("cadastro.html", primeiro_acesso=not ja_tem_admin)
 
     if senha != confirmar_senha:
-
-        flash(
-            "A senha e a confirmação estão diferentes.",
-            "danger"
-        )
-
-        return render_template("cadastro.html")
+        flash("A senha e a confirmação estão diferentes.", "danger")
+        return render_template("cadastro.html", primeiro_acesso=not ja_tem_admin)
 
     try:
+        payload = {
+            "nome": nome,
+            "email": email,
+            "cpf": cpf,
+            "senha": senha,
+        }
+        if ja_tem_admin:
+            payload["perfil"] = perfil
+
         resposta = chamar_api(
             "POST",
             "/usuarios",
-            dados={
-                "nome": nome,
-                "email": email,
-                "cpf": cpf,
-                "senha": senha
-            }
+            dados=payload
         )
 
         if resposta.status_code == 201:
+            if not ja_tem_admin:
+                flash("Administrador inicial criado com sucesso! Faça login para começar.", "success")
+                return redirect(url_for("login"))
 
-            flash(
-                "Cadastro realizado! Agora entre com seu e-mail e sua senha.",
-                "success"
-            )
-
-            return redirect(url_for("login"))
+            flash("Novo usuário cadastrado com sucesso!", "success")
+            return redirect(url_for("funcionarios"))
 
         flash(
             mensagem_erro(
@@ -654,13 +666,41 @@ def cadastro():
         )
 
     except requests.RequestException:
+        flash("Não foi possível conectar à API.", "danger")
 
-        flash(
-            "Não foi possível conectar à API.",
-            "danger"
+    return render_template("cadastro.html", primeiro_acesso=not ja_tem_admin)
+
+
+@app.route("/funcionarios/<int:id_usuario>/perfil", methods=["POST"])
+@login_required
+@perfil_required("admin")
+def alterar_perfil_web(id_usuario):
+
+    novo_perfil = (request.form.get("perfil") or "").strip()
+
+    try:
+        resposta = chamar_api(
+            "PUT",
+            f"/usuarios/{id_usuario}/perfil",
+            dados={"perfil": novo_perfil}
         )
 
-    return render_template("cadastro.html")
+        if resposta.status_code == 401:
+            return sessao_expirada()
+
+        if resposta.status_code == 200:
+            flash("Papel do usuário atualizado com sucesso!", "success")
+        else:
+            flash(
+                mensagem_erro(resposta, "Não foi possível alterar o papel."),
+                "danger"
+            )
+
+    except requests.RequestException:
+        flash("Não foi possível conectar à API.", "danger")
+
+    return redirect(url_for("funcionarios"))
+
 
 
 @app.route("/sair")

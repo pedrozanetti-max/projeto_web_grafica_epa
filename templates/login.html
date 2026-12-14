@@ -20,6 +20,11 @@
         </div>
         <button class="btn btn-primary w-100 py-3" type="submit"><i class="bi bi-box-arrow-in-right me-2"></i>Entrar no sistema</button>
     </form>
-    <div class="auth-footer">Ainda não tem acesso? <a href="{{ url_for('cadastro') }}">Criar cadastro</a></div>
+
+    {% if not existe_admin %}
+        <div class="auth-footer">Primeiro acesso? <a href="{{ url_for('cadastro') }}">Criar administrador inicial</a></div>
+    {% else %}
+        <div class="auth-footer text-secondary small">Acesso restrito · Solicite seu cadastro ao administrador.</div>
+    {% endif %}
 </section>
 {% endblock %}

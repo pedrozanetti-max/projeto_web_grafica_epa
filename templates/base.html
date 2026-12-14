@@ -97,21 +97,29 @@
                 <div class="topbar-subtitle">Acompanhe os dados da operação</div>
             </div>
 
-            <div class="user-chip">
+                        <div class="user-chip">
 
-                <span class="user-avatar">
-                    <i class="bi bi-person-fill"></i>
-                </span>
+                            <span class="user-avatar">
+                                <i class="bi bi-person-fill"></i>
+                            </span>
 
-                <span class="user-name">{{ current_user.nome }}</span>
+                            <div>
+                                <span class="user-name d-block">{{ current_user.nome }}</span>
+                                {% if minhas_equipes_usuario %}
+                                <small class="text-info d-block" style="font-size: 0.75rem;">
+                                    <i class="bi bi-people-fill me-1"></i>{{ minhas_equipes_usuario }}
+                                </small>
+                                {% endif %}
+                            </div>
 
-                <a class="btn btn-sm btn-outline-light ms-2"
-                   href="{{ url_for('sair') }}">
-                    <i class="bi bi-box-arrow-right me-1"></i>
-                    Sair
-                </a>
+                            <a class="btn btn-sm btn-outline-light ms-2"
+                               href="{{ url_for('sair') }}">
+                                <i class="bi bi-box-arrow-right me-1"></i>
+                                Sair
+                            </a>
 
-            </div>
+                        </div>
+
 
         </header>
 

@@ -1,8 +1,74 @@
 {% extends 'base.html' %}
 {% block title %}Funcionários · Gráfica EPA{% endblock %}
 {% block content %}
-<div class="page-heading"><div><h1>Funcionários</h1><p>Lista de usuários cadastrados na Gráfica EPA.</p></div><a href="{{ url_for('cadastro') }}" class="btn btn-primary"><i class="bi bi-person-plus me-2"></i>Novo cadastro</a></div>
-<div class="panel"><h2 class="panel-title mb-3">Funcionários cadastrados</h2><div class="table-wrap"><table class="table"><thead><tr><th>ID</th><th>Nome</th><th>E-mail</th><th>CPF</th><th>Data de cadastro</th></tr></thead><tbody>
-{% for funcionario in funcionarios %}<tr><td>#{{ funcionario.get('id_funcionario') }}</td><td class="fw-semibold">{{ funcionario.get('nome') }}</td><td>{{ funcionario.get('email') }}</td><td>{{ funcionario.get('cpf') }}</td><td>{{ funcionario.get('data_cadastro') or '—' }}</td></tr>{% else %}<tr><td colspan="5" class="empty-state"><i class="bi bi-person-vcard"></i>Nenhum funcionário disponível ou não foi possível carregar a lista.</td></tr>{% endfor %}
-</tbody></table></div></div>
+<div class="page-heading">
+    <div>
+        <h1>Funcionários</h1>
+        <p>Gerencie os usuários e os papéis de acesso da Gráfica EPA.</p>
+    </div>
+    <a href="{{ url_for('cadastro') }}" class="btn btn-primary"><i class="bi bi-person-plus me-2"></i>Novo cadastro</a>
+</div>
+<div class="panel">
+    <h2 class="panel-title mb-3">Funcionários cadastrados</h2>
+    <div class="table-wrap">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nome</th>
+                    <th>E-mail</th>
+                    <th>CPF</th>
+                    <th>Papel</th>
+                    <th>Data de cadastro</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for funcionario in funcionarios %}
+                {% set id_func = funcionario.get('id_funcionario') or funcionario.get('id_funcinario') %}
+                {% set perfil_atual = (funcionario.get('perfil') or 'funcionario')|lower %}
+                <tr>
+                    <td>#{{ id_func }}</td>
+                    <td class="fw-semibold">{{ funcionario.get('nome') }}</td>
+                    <td>{{ funcionario.get('email') }}</td>
+                    <td>{{ funcionario.get('cpf') }}</td>
+                    <td>
+                        {% if perfil_atual == 'admin' %}
+                            <span class="badge bg-primary"><i class="bi bi-shield-fill-check me-1"></i>Admin</span>
+                        {% else %}
+                            <span class="badge-soft"><i class="bi bi-person-badge me-1"></i>Funcionário</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ funcionario.get('data_cadastro') or '—' }}</td>
+                    <td>
+                        {% if id_func != current_user.id %}
+                        <form method="post" action="{{ url_for('alterar_perfil_web', id_usuario=id_func) }}" class="d-inline">
+                            {% if perfil_atual == 'admin' %}
+                                <input type="hidden" name="perfil" value="funcionario">
+                                <button type="submit" class="btn btn-sm btn-outline-light" title="Alterar para Funcionário">
+                                    Tornar Funcionário
+                                </button>
+                            {% else %}
+                                <input type="hidden" name="perfil" value="admin">
+                                <button type="submit" class="btn btn-sm btn-soft" title="Promover a Administrador">
+                                    Tornar Admin
+                                </button>
+                            {% endif %}
+                        </form>
+                        {% else %}
+                            <span class="text-secondary small">Você (atual)</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="empty-state">
+                        <i class="bi bi-person-vcard"></i>Nenhum funcionário disponível ou não foi possível carregar a lista.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
 {% endblock %}
